@@ -7,17 +7,26 @@ using ComponentAce.Compression.Libs.zlib;
 
 namespace tencentyun
 {
+    /// <summary>
+    /// 腾讯云 TLS UserSig 生成与 userbuf 构造工具。
+    /// </summary>
     public class TLSSigAPIv2
     {
         private readonly int sdkappid;
         private readonly string key;
 
+        /// <summary>
+        /// 初始化签名工具。
+        /// </summary>
         public TLSSigAPIv2(int sdkappid, string key)
         {
             this.sdkappid = sdkappid;
             this.key = key;
         }
 
+        /// <summary>
+        /// 按照 TLS 协议拼装 userbuf（二进制结构）。
+        /// </summary>
         public byte[] GetUserBuf(string account, uint authId, uint expireTime, uint privilegeBitMap, uint accountType)
         {
             int length = 1 + 2 + account.Length + 20;
@@ -61,6 +70,9 @@ namespace tencentyun
             return userBuf;
         }
 
+        /// <summary>
+        /// 压缩字节数组（zlib）。
+        /// </summary>
         private static byte[] CompressBytes(byte[] sourceByte)
         {
             MemoryStream inputStream = new MemoryStream(sourceByte);
@@ -91,6 +103,9 @@ namespace tencentyun
             output.Flush();
         }
 
+        /// <summary>
+        /// 计算 HMAC-SHA256 签名并返回 Base64 字符串。
+        /// </summary>
         private string HMACSHA256(string identifier, long currTime, int expire, string base64UserBuf, bool userBufEnabled)
         {
             string rawContentToBeSigned = "TLS.identifier:" + identifier + "\n"
@@ -155,11 +170,17 @@ namespace tencentyun
                 .Replace('+', '*').Replace('/', '-').Replace('=', '_');
         }
 
+        /// <summary>
+        /// 生成不携带 userbuf 的 UserSig。
+        /// </summary>
         public string GenSig(string identifier, int expire = 180 * 86400)
         {
             return GenSig(identifier, expire, null, false);
         }
 
+        /// <summary>
+        /// 生成携带 userbuf 的 UserSig。
+        /// </summary>
         public string GenSigWithUserBuf(string identifier, int expire, byte[] userBuf)
         {
             return GenSig(identifier, expire, userBuf, true);
